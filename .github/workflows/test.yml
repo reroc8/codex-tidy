@@ -1,0 +1,62 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Python unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Python syntax
+        run: python3 -m compileall -q skills tests
+      - name: Node syntax
+        run: node --check skills/codex-project-maintenance/scripts/desktop_project_state.mjs
+      - name: Install script syntax
+        run: bash -n install.sh
+
+  verify-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Python unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Python syntax
+        run: python -m compileall -q skills tests
+      - name: Node syntax
+        run: node --check skills/codex-project-maintenance/scripts/desktop_project_state.mjs
+      - name: PowerShell syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "install.ps1"), [ref]$tokens, [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+      - name: PowerShell install smoke test
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP "skills"
+          .\install.ps1 -Target $target
+          if (-not (Test-Path (Join-Path $target "codex-project-maintenance\scripts\number_project.py"))) {
+            throw "install.ps1 did not copy the project maintenance skill"
+          }

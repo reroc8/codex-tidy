@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex 项目管理"
+  short_description: "为新项目分配编号并同步项目注册表、线程和桌面缓存"
+  default_prompt: "使用 $codex-project-maintenance 给新项目编号：先预览，再改名目录并同步 Codex 项目注册表、线程路径、信任配置和桌面缓存。"
