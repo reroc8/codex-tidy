@@ -39,7 +39,7 @@ metadata:
 扫描顺序：
 
 1. 调用 `mcp__codex_app__list_threads({})`，合并 `pinnedThreads` 与 `threads`，按 `(kind, hostId, id)` 去重，识别可访问 host。
-2. 当天、日期范围和全量都按可访问的 `hostId` 分页调用 `list_threads({ mode: "history", source: "codex", hostId, limit })`，持续使用 `nextCursor` 直到为空；再对每个 host 单独查询 `archived: true`，并同样持续使用该查询返回的 `nextCursor` 直到为空。普通历史与归档会话分别翻页到底。扫描中断、host 不可用或任一分页无法完成时，明确说明缺口，不得报告“全部合规”。
+2. 当天、日期范围和全量都按可访问的 `hostId` 分页调用 `list_threads({ mode: "history", hostId, limit })`，持续使用 `nextCursor` 直到为空；再对每个 host 单独查询 `archived: true`，并同样持续使用该查询返回的 `nextCursor` 直到为空。普通历史与归档会话分别翻页到底。扫描中断、host 不可用或任一分页无法完成时，明确说明缺口，不得报告“全部合规”。
 3. 本地 JSONL 只作补漏：仅用于发现 history 工具未返回的 ID、补充首条用户消息和创建时间线索。检查 `$CODEX_HOME/sessions/**/*.jsonl` 与 `$CODEX_HOME/archived_sessions/**/*.jsonl`（`CODEX_HOME` 未设置时按 `~/.codex`），按 thread ID 去重；同一 ID 对应多个 rollout 文件或日期冲突时，不要任意选一个日期，列入“日期待确认”。
 4. 本地 JSONL 只读；无法可靠映射到可访问 Codex 线程时跳过写入，列入“无法核验”。标题只能通过 Codex app thread 工具修改，不能写本地数据库或 JSONL。
 5. 没有可信的 `createdAt` 时，不得猜日期，也不得改名；列入“无法核验”。
