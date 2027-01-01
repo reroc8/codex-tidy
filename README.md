@@ -11,7 +11,7 @@
 
 | 模块 | 用途 |
 | --- | --- |
-| `codex-conversation-renamer`（v1.1.0） | 按 `MMDD|主题|类型` 整理 Codex 会话标题 |
+| `codex-conversation-renamer`（v1.1.0） | 按 `MMDD\|主题\|类型` 整理 Codex 会话标题 |
 | `codex-project-maintenance` | 给项目补稳定编号，并同步项目改名涉及的目录、线程和缓存 |
 
 两个模块处理的对象和权限边界不同：
@@ -87,8 +87,9 @@ MMDD|主题|类型
 - 只通过 Codex app thread 工具修改标题
 - 不改项目、工作区、会话正文或底层数据库
 - 排除自动运行、子代理和内部审查线程
-- 没有明确主题、日期冲突或无法核验的会话保留原名
-- 修改后回读并报告成功、保留和失败项
+- 没有明确主题、创建时间不可信或无法核验的会话保留原名
+- 旧格式迁移保留原日期、主题和类型；其他日期冲突保留原名并待确认
+- 修改后回读，报告成功、保留、失败和未核验项
 
 完整规则见 [skills/codex-conversation-renamer/SKILL.md](skills/codex-conversation-renamer/SKILL.md)。
 
@@ -190,10 +191,10 @@ python3 "$HOME/.codex/skills/codex-project-maintenance/scripts/repair_desktop_pr
 
 ## 隐私
 
-- 不联网上传：两个技能不把会话内容、标题、路径或统计发到任何外部服务；唯一的网络访问是本机 `127.0.0.1:9229` 的 DevTools。
+- 不主动上传：两个技能不把会话内容、标题、路径或统计发到额外服务。`codex-project-maintenance` 访问本机 DevTools 仅用于同步桌面项目状态；Codex 自身的数据处理遵循运行环境及其配置。
 - 读取范围：`$CODEX_HOME` 下的全局状态、线程数据库、`config.toml`，以及为补全标题而读取的会话记录。
 - 写入范围：会话标题、项目注册表、线程 `cwd` 和沙箱策略、`config.toml` 信任段、桌面项目缓存、旧路径兼容链接。
-- 不写遥测、不建账号、不上传日志；改名清单和备份只留在本机。
+- 不写遥测、不建账号；改名清单和备份不发送到额外服务。
 - 仓库示例统一使用 `示例项目` 和通用路径，不包含真实项目名、用户名或主机名。
 
 ## 许可证
