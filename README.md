@@ -196,6 +196,10 @@ python3 "$HOME/.codex/skills/codex-project-maintenance/scripts/repair_desktop_pr
 - 不写遥测、不建账号、不上传日志；改名清单和备份只留在本机。
 - 仓库示例统一使用 `示例项目` 和通用路径，不包含真实项目名、用户名或主机名。
 
+## 许可证
+
+本项目使用 [MIT License](LICENSE)。
+
 ## 安全边界
 
 - 不修改项目文件内容、Git 历史、会话正文或底层会话数据库
